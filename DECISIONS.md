@@ -227,3 +227,23 @@ README's opening line and configuration table now cover the research page
 and siteUrl, D-19's own escaping sentence had eaten its escape sequence
 and read as a no-op (fixed), and the increment is committed rather than
 left in the working tree.
+
+## D-22 · Second verification pass: the inert cwd field
+A fresh four-auditor pass (agents.json vs the server code, JSON-LD
+validity, S-rule compliance, matrix + llms.txt), each finding attacked by
+three refuters, returned exactly one confirmed finding: the Claude
+Desktop and Cursor snippets carried a "cwd" field neither client honors —
+both document only command/args/env for stdio servers and silently ignore
+extras, so the implied working-directory guarantee was never provided.
+Functionally inert for this server (REPO_ROOT is derived from __file__,
+SETUP.env and the control-plane DB resolve absolutely, and the documented
+editable install makes -m mcpserver.server importable from any cwd), and
+one refuter voted immaterial on those grounds — but a config line that
+promises something the client ignores is exactly the kind of quiet
+overclaim this site exists to not make. Fix: cwd removed from the Desktop
+and Cursor snippets with the card notes saying why ("command and args
+only: this client sets no working directory, and the build's documented
+install doesn't need one"); kept on the Gemini CLI card, which does honor
+it, with the asymmetry named in that card's note. The Desktop card's
+"same shape as the build's install guide" clause was dropped rather than
+left half-true, since the install guide's snippet does carry cwd.

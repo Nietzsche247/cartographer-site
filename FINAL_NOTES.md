@@ -132,3 +132,15 @@ New operator to-dos on top of the earlier list:
   `status` in `site/agents.json` and drop the "planned" wording; when a
   hosted endpoint exists, fill `interface.live_endpoint` and revisit the
   Claude Desktop card (D-17).
+
+## Second verification pass — 2026-07-07, after the finish commit
+
+A fresh independent audit (four auditors, three refuters per finding —
+D-22) re-verified the finish increment against the product repo: every
+agents.json tool status, input signature, and guarantee checked against
+the real server code; JSON-LD parsed strictly on all seven pages; the
+S-rule sweep and llms.txt page map came back clean. One confirmed
+finding, fixed in this commit: the Claude Desktop and Cursor snippets
+carried a "cwd" field those clients silently ignore. Removed there, kept
+on Gemini CLI (which honors it), card notes updated to say why. Checks
+green after the fix.

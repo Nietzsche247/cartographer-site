@@ -96,14 +96,13 @@ claude mcp add cartographer -- .venv/Scripts/python.exe -m mcpserver.server</cod
       <div class="integration-card">
         <h3>Claude Desktop</h3>
         <p class="card-status">Expected-compatible</p>
-        <p class="card-note">A local server entry in <code>claude_desktop_config.json</code> — the same shape as the build's install guide. A hosted connector URL is planned; none exists yet.</p>
+        <p class="card-note">A local server entry in <code>claude_desktop_config.json</code> — command and args only: this client sets no working directory, and the build's documented install doesn't need one. A hosted connector URL is planned; none exists yet.</p>
         <div class="snippet">
           <pre><code>{
   "mcpServers": {
     "cartographer": {
       "command": "/path/to/cartographer/.venv/bin/python",
-      "args": ["-m", "mcpserver.server"],
-      "cwd": "/path/to/cartographer"
+      "args": ["-m", "mcpserver.server"]
     }
   }
 }</code></pre>
@@ -113,14 +112,13 @@ claude mcp add cartographer -- .venv/Scripts/python.exe -m mcpserver.server</cod
       <div class="integration-card">
         <h3>Cursor</h3>
         <p class="card-status">Expected-compatible</p>
-        <p class="card-note">Project-level <code>.cursor/mcp.json</code>.</p>
+        <p class="card-note">Project-level <code>.cursor/mcp.json</code> — command and args only, as with Claude Desktop.</p>
         <div class="snippet">
           <pre><code>{
   "mcpServers": {
     "cartographer": {
       "command": "/path/to/cartographer/.venv/bin/python",
-      "args": ["-m", "mcpserver.server"],
-      "cwd": "/path/to/cartographer"
+      "args": ["-m", "mcpserver.server"]
     }
   }
 }</code></pre>
@@ -130,7 +128,7 @@ claude mcp add cartographer -- .venv/Scripts/python.exe -m mcpserver.server</cod
       <div class="integration-card">
         <h3>Gemini CLI</h3>
         <p class="card-status">Expected-compatible</p>
-        <p class="card-note"><code>mcpServers</code> entry in <code>~/.gemini/settings.json</code>.</p>
+        <p class="card-note"><code>mcpServers</code> entry in <code>~/.gemini/settings.json</code>. Gemini CLI honors <code>cwd</code>, so the working directory is pinned to the repository root here.</p>
         <div class="snippet">
           <pre><code>{
   "mcpServers": {
