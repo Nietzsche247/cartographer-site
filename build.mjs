@@ -61,6 +61,32 @@ const waitlistModeNote = supabaseConfigured
     ? `This form opens your own mail app with the details filled in — nothing is stored until you choose to press send.`
     : `This copy of the site has no waitlist backend configured yet, so the form can't take entries — check back shortly.`;
 
+// JSON-LD (schema.org WebSite + WebPage) stamped into the head partial.
+// url fields are emitted only once siteUrl is configured — no premature or
+// invented URLs. "<" is escaped so the JSON can never terminate its <script>.
+const siteUrl = (config.siteUrl || "").replace(/\/+$/, "");
+
+function jsonLd(vars, slug) {
+  const website = {
+    "@type": "WebSite",
+    name: config.productName,
+    description: config.tagline,
+    ...(siteUrl ? { url: `${siteUrl}/` } : {}),
+  };
+  const pageUrl = siteUrl
+    ? slug === "index" ? `${siteUrl}/` : `${siteUrl}/${slug}/`
+    : null;
+  const doc = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: vars.TITLE,
+    description: vars.DESCRIPTION,
+    ...(pageUrl ? { url: pageUrl } : {}),
+    isPartOf: website,
+  };
+  return JSON.stringify(doc).replace(/</g, "\\u003c");
+}
+
 const pagesDir = join(root, "src", "pages");
 const pages = readdirSync(pagesDir).filter((f) => f.endsWith(".html"));
 if (pages.length === 0) throw new Error("no pages found in src/pages");
@@ -81,6 +107,7 @@ for (const file of pages) {
     WAITLIST_NOSCRIPT: noscriptWaitlist,
     WAITLIST_MODE_NOTE: waitlistModeNote,
   };
+  vars.JSONLD = jsonLd(vars, meta.slug);
 
   // Mark the current page in the nav.
   const navHeader = header.replace(

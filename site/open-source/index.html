@@ -8,6 +8,7 @@
 <meta property="og:title" content="Open source — the open-core stance">
 <meta property="og:description" content="Cartographer's open-core stance: the trust doctrine and its enforcement will be open to inspection; the hosted convenience is the product.">
 <meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Open source — the open-core stance","description":"Cartographer's open-core stance: the trust doctrine and its enforcement will be open to inspection; the hosted convenience is the product.","isPartOf":{"@type":"WebSite","name":"Cartographer","description":"Your words. Your relationships. Receipts for everything."}}</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/main.css">
 <script defer src="../config.js"></script>
@@ -28,6 +29,7 @@
       <a href="../how-it-works/" data-slug="how-it-works">How it works</a>
       <a href="../principles/" data-slug="principles">Principles</a>
       <a href="../privacy/" data-slug="privacy">Privacy</a>
+      <a href="../research/" data-slug="research">Research</a>
       <a href="../open-source/" data-slug="open-source" aria-current="page">Open source</a>
       <a class="nav-cta" href="../waitlist/" data-slug="waitlist">Waitlist</a>
     </nav>
@@ -60,6 +62,111 @@
     <p class="section-more"><a href="../waitlist/">Join the waitlist</a></p>
   </div>
 </section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="prose">
+      <p class="eyebrow">Connect an agent</p>
+      <h2>One server, any MCP client.</h2>
+      <p>Cartographer serves its map to agents over the Model Context Protocol — a local process speaking MCP over stdio, run from the repository root with its graph store up (<code>docker compose up -d --wait falkordb</code>). The configurations below reference the build's real entrypoint, published now so that connecting a client is a paste, not a project, the day the repository opens. Interpreter paths use the POSIX venv layout (<code>.venv/bin/python</code>); the same venv on Windows exposes <code>.venv/Scripts/python.exe</code>.</p>
+      <p>The labels are honest: <strong>verified</strong> means the exact invocation answered a standard MCP handshake against the running server on 2026-07-07, during the pass that built this page; <strong>expected-compatible</strong> means the client speaks standard MCP but has not been connected to this server yet.</p>
+    </div>
+    <div class="integrations">
+      <div class="integration-card">
+        <h3>Any MCP client</h3>
+        <p class="card-status is-verified">Verified</p>
+        <p class="card-note">The raw server command, as verified on Windows on 2026-07-07: it answered an MCP initialize and listed its tools. On POSIX the interpreter is <code>.venv/bin/python</code>.</p>
+        <div class="snippet">
+          <pre><code>cd /path/to/cartographer
+docker compose up -d --wait falkordb
+.venv/Scripts/python -m mcpserver.server</code></pre>
+          <button type="button" class="copy-btn" data-copy aria-label="Copy the raw server command" hidden>Copy</button>
+        </div>
+      </div>
+      <div class="integration-card">
+        <h3>Claude Code</h3>
+        <p class="card-status">Expected-compatible</p>
+        <p class="card-note">The build's own documented install command, verbatim — the machine it was built on runs Windows; swap in <code>.venv/bin/python</code> on POSIX. Run from the repository root.</p>
+        <div class="snippet">
+          <pre><code>cd /path/to/cartographer
+claude mcp add cartographer -- .venv/Scripts/python.exe -m mcpserver.server</code></pre>
+          <button type="button" class="copy-btn" data-copy aria-label="Copy the Claude Code command" hidden>Copy</button>
+        </div>
+      </div>
+      <div class="integration-card">
+        <h3>Claude Desktop</h3>
+        <p class="card-status">Expected-compatible</p>
+        <p class="card-note">A local server entry in <code>claude_desktop_config.json</code> — the same shape as the build's install guide. A hosted connector URL is planned; none exists yet.</p>
+        <div class="snippet">
+          <pre><code>{
+  "mcpServers": {
+    "cartographer": {
+      "command": "/path/to/cartographer/.venv/bin/python",
+      "args": ["-m", "mcpserver.server"],
+      "cwd": "/path/to/cartographer"
+    }
+  }
+}</code></pre>
+          <button type="button" class="copy-btn" data-copy aria-label="Copy the Claude Desktop configuration" hidden>Copy</button>
+        </div>
+      </div>
+      <div class="integration-card">
+        <h3>Cursor</h3>
+        <p class="card-status">Expected-compatible</p>
+        <p class="card-note">Project-level <code>.cursor/mcp.json</code>.</p>
+        <div class="snippet">
+          <pre><code>{
+  "mcpServers": {
+    "cartographer": {
+      "command": "/path/to/cartographer/.venv/bin/python",
+      "args": ["-m", "mcpserver.server"],
+      "cwd": "/path/to/cartographer"
+    }
+  }
+}</code></pre>
+          <button type="button" class="copy-btn" data-copy aria-label="Copy the Cursor configuration" hidden>Copy</button>
+        </div>
+      </div>
+      <div class="integration-card">
+        <h3>Gemini CLI</h3>
+        <p class="card-status">Expected-compatible</p>
+        <p class="card-note"><code>mcpServers</code> entry in <code>~/.gemini/settings.json</code>.</p>
+        <div class="snippet">
+          <pre><code>{
+  "mcpServers": {
+    "cartographer": {
+      "command": "/path/to/cartographer/.venv/bin/python",
+      "args": ["-m", "mcpserver.server"],
+      "cwd": "/path/to/cartographer"
+    }
+  }
+}</code></pre>
+          <button type="button" class="copy-btn" data-copy aria-label="Copy the Gemini CLI configuration" hidden>Copy</button>
+        </div>
+      </div>
+      <div class="integration-card">
+        <h3>OpenCode-style CLIs</h3>
+        <p class="card-status">Expected-compatible</p>
+        <p class="card-note">Generic local-server MCP config for CLI agents; adapt the key names to your client.</p>
+        <div class="snippet">
+          <pre><code>{
+  "mcp": {
+    "cartographer": {
+      "type": "local",
+      "command": ["/path/to/cartographer/.venv/bin/python", "-m", "mcpserver.server"],
+      "enabled": true
+    }
+  }
+}</code></pre>
+          <button type="button" class="copy-btn" data-copy aria-label="Copy the generic CLI configuration" hidden>Copy</button>
+        </div>
+      </div>
+    </div>
+    <div class="prose">
+      <p class="mr-note">A site about machine-readable context should be machine-readable itself: this one ships <a href="../llms.txt">llms.txt</a> and <a href="../agents.json">agents.json</a> — the latter describes the tool surface behind these configurations, with shipped and planned tools labeled as exactly that.</p>
+    </div>
+  </div>
+</section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
@@ -72,6 +179,7 @@
         <a href="../how-it-works/">How it works</a>
         <a href="../principles/">Principles</a>
         <a href="../privacy/">Privacy</a>
+        <a href="../research/">Research</a>
         <a href="../open-source/">Open source</a>
         <a href="../waitlist/">Waitlist</a>
       </nav>

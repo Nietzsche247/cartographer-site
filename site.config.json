@@ -1,6 +1,7 @@
 {
   "productName": "Cartographer",
   "tagline": "Your words. Your relationships. Receipts for everything.",
+  "siteUrl": "",
   "waitlistEmail": "",
   "repoUrl": "",
   "supabaseUrl": "",

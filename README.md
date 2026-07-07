@@ -1,15 +1,17 @@
 # Cartographer — public site
 
 Static site for Cartographer: the pitch, the trust doctrine, the privacy
-model, the open-core stance, and a waitlist. No framework, no trackers, no
+model, the research behind the profile markers, the open-core stance, and
+a waitlist. No framework, no trackers, no
 analytics, no cookies. The repo is the pipeline: push to `main` and GitHub
 Actions deploys `site/` to GitHub Pages.
 
 ## Layout
 
 ```
-site.config.json      one config file: product name, waitlist email,
-                      repo URL, Supabase URL + anon key
+site.config.json      one config file: product name, site URL (for JSON-LD,
+                      fill once live), waitlist email, repo URL,
+                      Supabase URL + anon key
 build.mjs             zero-dependency build (Node 18+): stamps config into
                       src/ templates, writes committed output to site/
 src/partials/         shared head, header, footer
@@ -17,7 +19,10 @@ src/pages/            one source file per page (meta block + body)
 site/                 the deployed directory — committed, viewable as-is
 site/assets/          CSS, JS, favicon (authored directly, not generated)
 scripts/check.py      local checks: links, titles, HTML structure, YAML,
-                      waitlist fallback (Python 3.10+, PyYAML optional)
+                      waitlist fallback, JSON-LD, llms.txt + agents.json,
+                      spellcheck (Python 3.10+; PyYAML and pyspellchecker
+                      optional locally — CI installs both; the spelling
+                      allowlist lives in scripts/spelling-allow.txt)
 .github/workflows/    Pages deploy (verifies the committed build first)
 ```
 
@@ -49,6 +54,7 @@ Renaming the product is one line: change `productName` in
 |---|---|---|
 | `productName` | — | the name stamped across every page |
 | `tagline` | — | reserved for shared copy |
+| `siteUrl` | JSON-LD blocks omit `url` fields | JSON-LD carries per-page urls under this origin (fill once the site is actually served) |
 | `waitlistEmail` | mailto fallback opens a draft with no recipient and tells the visitor to hold it | mailto fallback addresses this mailbox |
 | `repoUrl` | open-source page says "the repository opens with launch" | open-source page links the repo |
 | `supabaseUrl` + `supabaseAnonKey` | waitlist form uses the mailto fallback | waitlist form POSTs to Supabase (below) |

@@ -24,6 +24,55 @@
     repoSlot.appendChild(document.createTextNode("."));
   }
 
+  /* ----- copy buttons (integrations matrix) -----
+     Buttons ship hidden and are revealed here, so a JS-less page never
+     shows a control that cannot work. Clipboard access only ever touches
+     the adjacent snippet text, only on click. Feedback goes three ways:
+     the visible label, the accessible name (kept in sync so the announced
+     name matches what sighted users see), and a shared role=status live
+     region. The button is never disabled — that would drop keyboard focus
+     mid-page — a re-entry flag absorbs double-clicks instead. */
+  var copyButtons = document.querySelectorAll("[data-copy]");
+  var copyStatus = null;
+  if (copyButtons.length) {
+    copyStatus = document.createElement("p");
+    copyStatus.className = "sr-only";
+    copyStatus.setAttribute("role", "status");
+    document.body.appendChild(copyStatus);
+  }
+  Array.prototype.forEach.call(copyButtons, function (button) {
+    button.hidden = false;
+    var busy = false;
+    button.addEventListener("click", function () {
+      if (busy) return;
+      var pre = button.parentElement.querySelector("pre");
+      var text = pre ? pre.textContent : "";
+      function flash(label, announcement) {
+        busy = true;
+        var originalText = button.textContent;
+        var originalLabel = button.getAttribute("aria-label");
+        button.textContent = label;
+        button.setAttribute("aria-label", label + " — " + originalLabel);
+        button.classList.add("is-flashing");
+        copyStatus.textContent = announcement;
+        window.setTimeout(function () {
+          button.textContent = originalText;
+          button.setAttribute("aria-label", originalLabel);
+          button.classList.remove("is-flashing");
+          busy = false;
+        }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { flash("Copied", "Copied to clipboard."); },
+          function () { flash("Select + copy", "Copy failed — select the snippet text and copy it manually."); }
+        );
+      } else {
+        flash("Select + copy", "Automatic copy isn't available here — select the snippet text and copy it manually.");
+      }
+    });
+  });
+
   /* ----- waitlist form ----- */
   var form = document.getElementById("waitlist-form");
   if (!form) return;

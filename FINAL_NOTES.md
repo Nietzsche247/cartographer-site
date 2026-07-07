@@ -1,4 +1,5 @@
 # FINAL NOTES — cartographer-site build session, 2026-07-06
+Finish pass appended 2026-07-07 — see "Finish pass" section at the end.
 
 ## Where things stand
 
@@ -77,3 +78,57 @@ by editing `site.config.json`, then `node build.mjs`, commit, push:
 - Privacy page now names the one outside call (the configurable coding
   model) in the local-first section. If v2 changes that story, the page
   needs the matching edit.
+
+## Finish pass — 2026-07-07 (the five missing deliverables)
+
+Built per `_pack/SITE_FINISH_SPEC.md`, all checks green
+(`python scripts/check.py`: 7/7 pages, 146 references, ~4.2k words
+spellchecked). Full reasoning in DECISIONS.md D-14 through D-20.
+
+What changed:
+1. **Research page** (`/research/`, 7th page) — the validated constructs
+   behind the markers, one line each; Burrows Delta, the speech-act
+   taxonomy, and the politeness lexicon labeled "in development" because
+   they are N12 roadmap items, not shipped code (D-15). Never-scored list
+   restated with the new `--danger` styling; claims frame; honest
+   "validation results publish here — forthcoming" placeholder.
+   Nav updated in header + footer everywhere.
+2. **`site/llms.txt`** — product summary, the "relationship memory"
+   category phrase, 7-page map, pointer to agents.json.
+3. **`site/agents.json`** — the real MCP surface: 7 shipped tools
+   (verified against the live server by an actual stdio handshake at
+   build time, D-16/D-18) + record_correction and resolve_identities as
+   "planned". Explicitly labeled descriptive metadata, not a live endpoint.
+4. **JSON-LD** on all 7 pages via the head partial (WebSite + WebPage;
+   D-19). `siteUrl` added to site.config.json, empty by default — **fill
+   it once Pages is live** (e.g. `https://nietzsche247.github.io/cartographer-site`)
+   and rebuild, and url fields appear in the structured data.
+5. **Integrations matrix** on the open-source page — six cards (raw MCP
+   command, Claude Code, Claude Desktop, Cursor, Gemini CLI,
+   OpenCode-style CLIs) with copy buttons, honest verified /
+   expected-compatible labels (D-17/D-18).
+
+Byte-stability held: the five untouched pages differ from the audited
+build by exactly three lines each (JSON-LD in head, Research in the two
+navs); open-source additionally gained the sanctioned matrix section;
+site/config.js is byte-identical.
+
+The increment then went through the same adversarial treatment as the
+original build (D-21): six dimension auditors, three refutation passes
+per finding, a completeness critic — six confirmed findings and four
+completeness gaps, all fixed before commit. The runtime surface was also
+exercised in a real browser: research and open-source pages rendered,
+all six copy buttons revealed by JS with correct labels, a click captured
+the exact snippet text with the "Copied" flash, and zero site console
+errors.
+
+New operator to-dos on top of the earlier list:
+- `siteUrl` in site.config.json once the site is actually served (then
+  `node build.mjs`, commit, push).
+- `scripts/check.py` now wants `pyspellchecker` locally
+  (`pip install pyspellchecker`); CI installs it itself. Without it the
+  spellcheck degrades to a curated-misspellings sweep and says so.
+- When record_correction / resolve_identities ship (N10/N11), flip their
+  `status` in `site/agents.json` and drop the "planned" wording; when a
+  hosted endpoint exists, fill `interface.live_endpoint` and revisit the
+  Claude Desktop card (D-17).

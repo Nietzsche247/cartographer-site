@@ -11,6 +11,14 @@ Checks, per the build spec:
   5. the waitlist fallback is present in the static HTML whenever the
      Supabase config is empty, and site/config.js matches site.config.json
   6. no unexpanded {{TOKENS}} left in the built output
+  7. every page carries a JSON-LD block that parses, with schema.org
+     context and non-empty name + description
+  8. site/llms.txt and site/agents.json exist; llms.txt references
+     agents.json and its links resolve; agents.json parses and every tool
+     carries a name, a summary, and a shipped/planned status
+  9. spellcheck over every page's rendered text plus llms.txt and
+     agents.json (pyspellchecker + scripts/spelling-allow.txt; a curated
+     misspelling sweep is the fallback so the check never passes on nothing)
 
 Exit code 0 = all green. Any failure prints a file-and-line diagnosis.
 """
@@ -31,6 +39,7 @@ EXPECTED_PAGES = [
     SITE / "how-it-works" / "index.html",
     SITE / "principles" / "index.html",
     SITE / "privacy" / "index.html",
+    SITE / "research" / "index.html",
     SITE / "open-source" / "index.html",
     SITE / "waitlist" / "index.html",
 ]
@@ -62,6 +71,11 @@ class PageAudit(HTMLParser):
         self.h1_count = 0
         self.main_count = 0
         self.in_title = False
+        self.text_parts: list[str] = []
+        self.jsonld_blocks: list[str] = []
+        self._script_depth = 0
+        self._in_jsonld = False
+        self._jsonld_buf: list[str] = []
 
     def rel(self) -> str:
         return str(self.path.relative_to(ROOT))
@@ -79,6 +93,14 @@ class PageAudit(HTMLParser):
             self.main_count += 1
         if tag == "meta" and attrs.get("name") == "description":
             self.meta_description = (attrs.get("content") or "").strip()
+        if tag in ("script", "style"):
+            self._script_depth += 1
+            if tag == "script" and attrs.get("type") == "application/ld+json":
+                self._in_jsonld = True
+                self._jsonld_buf = []
+        for text_attr in ("alt", "aria-label"):
+            if attrs.get(text_attr):
+                self.text_parts.append(attrs[text_attr])
         if "id" in attrs:
             key = attrs["id"]
             if key in self.ids:
@@ -94,11 +116,18 @@ class PageAudit(HTMLParser):
             self.stack.append((tag, line))
 
     def handle_startendtag(self, tag, attrs):
-        # self-closing (SVG etc.) — audit attributes, never push on the stack
+        # self-closing (SVG etc.) — audit attributes, never push on the stack.
+        # Restore script/jsonld state too: a self-closing <script/> has no
+        # content, and a leaked _script_depth would silently exclude all
+        # following page text from the spellcheck corpus.
         stack_before = list(self.stack)
+        script_depth_before = self._script_depth
+        in_jsonld_before = self._in_jsonld
         self.handle_starttag(tag, attrs)
         if tag not in VOID_ELEMENTS:
             self.stack = stack_before
+        self._script_depth = script_depth_before
+        self._in_jsonld = in_jsonld_before
 
     def handle_endtag(self, tag):
         line = self.getpos()[0]
@@ -106,6 +135,11 @@ class PageAudit(HTMLParser):
             return
         if tag == "title":
             self.in_title = False
+        if tag in ("script", "style") and self._script_depth:
+            self._script_depth -= 1
+            if tag == "script" and self._in_jsonld:
+                self.jsonld_blocks.append("".join(self._jsonld_buf))
+                self._in_jsonld = False
         if not self.stack:
             problem(f"{self.rel()}:{line}: closing </{tag}> with no open tag")
             return
@@ -124,6 +158,10 @@ class PageAudit(HTMLParser):
     def handle_data(self, data):
         if self.in_title:
             self.title_text += data
+        if self._in_jsonld:
+            self._jsonld_buf.append(data)
+        elif self._script_depth == 0:
+            self.text_parts.append(data)
 
     def finish(self):
         for tag, line in self.stack:
@@ -264,14 +302,171 @@ def check_waitlist_fallback() -> None:
         )
 
 
+def check_jsonld(audits: dict[Path, PageAudit]) -> None:
+    for page, audit in audits.items():
+        rel = str(page.relative_to(ROOT))
+        if not audit.jsonld_blocks:
+            problem(f'{rel}: no <script type="application/ld+json"> block')
+            continue
+        for block in audit.jsonld_blocks:
+            try:
+                doc = json.loads(block)
+            except json.JSONDecodeError as exc:
+                problem(f"{rel}: JSON-LD does not parse: {exc}")
+                continue
+            if doc.get("@context") != "https://schema.org":
+                problem(f"{rel}: JSON-LD @context is not https://schema.org")
+            if not (doc.get("name") or "").strip():
+                problem(f"{rel}: JSON-LD has no name")
+            if not (doc.get("description") or "").strip():
+                problem(f"{rel}: JSON-LD has no description")
+
+
+def check_machine_files() -> None:
+    llms = SITE / "llms.txt"
+    if not llms.exists():
+        problem("site/llms.txt missing")
+    else:
+        text = llms.read_text(encoding="utf-8")
+        if "agents.json" not in text:
+            problem("site/llms.txt does not reference agents.json")
+        for raw in re.findall(r"\]\((\./[^)]*)\)", text):
+            target = SITE / unquote(raw[2:])
+            if raw.endswith("/"):
+                target = target / "index.html"
+            if not target.exists():
+                problem(f'site/llms.txt: linked path "{raw}" does not resolve')
+
+    agents = SITE / "agents.json"
+    if not agents.exists():
+        problem("site/agents.json missing")
+        return
+    try:
+        doc = json.loads(agents.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        problem(f"site/agents.json: parse error: {exc}")
+        return
+    if not (doc.get("interface", {}).get("entrypoint") or "").strip():
+        problem("site/agents.json: interface.entrypoint missing or empty")
+    tools = doc.get("tools")
+    if not isinstance(tools, list) or not tools:
+        problem("site/agents.json: tools list missing or empty")
+        return
+    for tool in tools:
+        name = tool.get("name") or "<unnamed>"
+        if not tool.get("name"):
+            problem("site/agents.json: tool without a name")
+        if tool.get("status") not in ("shipped", "planned"):
+            problem(f'site/agents.json: tool "{name}" status must be "shipped" or "planned"')
+        if not (tool.get("summary") or "").strip():
+            problem(f'site/agents.json: tool "{name}" has no summary')
+
+
+WORD_RE = re.compile(r"[A-Za-z][A-Za-z']*")
+
+# Fallback when pyspellchecker is absent: classic misspellings, so the pass
+# still catches something rather than silently checking nothing (see D-11).
+FALLBACK_MISSPELLINGS = {
+    "accomodate", "adress", "alot", "becuase", "calender", "concious",
+    "definately", "enviroment", "existance", "gaurantee", "hte",
+    "independant", "liason", "maintainance", "neccessary", "noticable",
+    "occassion", "occured", "occurence", "paralell", "persistant",
+    "priviledge", "publically", "recieve", "recieved", "recieving",
+    "recomend", "refered", "requirod", "rythm", "seperate", "seperated",
+    "succesful", "supercede", "teh", "thier", "tommorow", "transfered",
+    "truely", "unforseen", "untill", "wich", "withold",
+}
+
+
+def _spell_tokens(text: str):
+    for raw in WORD_RE.findall(text):
+        word = raw.strip("'")
+        if word.lower().endswith("'s"):
+            word = word[:-2]
+        if len(word) <= 2:
+            continue
+        if word.isupper():
+            continue  # acronyms: MCP, POSIX, CLI
+        if any(c.isupper() for c in word[1:]):
+            continue  # camel case: FalkorDB, PostgREST, OpenCode
+        yield word
+
+
+def check_spelling(audits: dict[Path, PageAudit]) -> int:
+    allow: set[str] = set()
+    allow_file = ROOT / "scripts" / "spelling-allow.txt"
+    if allow_file.exists():
+        for line in allow_file.read_text(encoding="utf-8").splitlines():
+            entry = line.split("#", 1)[0].strip().lower()
+            if entry:
+                allow.add(entry)
+
+    corpus: list[tuple[str, str]] = []
+    for page, audit in audits.items():
+        text = " ".join(audit.text_parts)
+        if audit.meta_description:
+            text += " " + audit.meta_description
+        corpus.append((str(page.relative_to(ROOT)), text))
+    llms = SITE / "llms.txt"
+    if llms.exists():
+        corpus.append(("site/llms.txt", llms.read_text(encoding="utf-8")))
+    agents = SITE / "agents.json"
+    if agents.exists():
+        try:
+            strings: list[str] = []
+
+            def walk(node):
+                if isinstance(node, str):
+                    strings.append(node)
+                elif isinstance(node, dict):
+                    for value in node.values():
+                        walk(value)
+                elif isinstance(node, list):
+                    for value in node:
+                        walk(value)
+
+            walk(json.loads(agents.read_text(encoding="utf-8")))
+            corpus.append(("site/agents.json", " ".join(strings)))
+        except json.JSONDecodeError:
+            pass  # already reported by check_machine_files
+
+    checked = 0
+    try:
+        from spellchecker import SpellChecker  # type: ignore
+    except ImportError:
+        print("  note: pyspellchecker not installed; spellcheck falls back to a curated misspelling sweep")
+        for label, text in corpus:
+            for word in _spell_tokens(text):
+                checked += 1
+                low = word.lower()
+                if low in FALLBACK_MISSPELLINGS and low not in allow:
+                    problem(f'{label}: probable misspelling "{word}"')
+        return checked
+
+    spell = SpellChecker()
+    for label, text in corpus:
+        words = [w for w in _spell_tokens(text) if w.lower() not in allow]
+        checked += len(words)
+        for word in sorted(spell.unknown(words)):
+            problem(
+                f'{label}: unknown word "{word}" '
+                f"(typo? if intentional, add it to scripts/spelling-allow.txt)"
+            )
+    return checked
+
+
 def main() -> int:
     audits = audit_pages()
     links = check_links(audits)
     check_workflow()
     check_waitlist_fallback()
+    check_jsonld(audits)
+    check_machine_files()
+    spelled = check_spelling(audits)
 
     print(f"pages checked: {len(audits)}/{len(EXPECTED_PAGES)}")
     print(f"internal references resolved: {links}")
+    print(f"words spellchecked: {spelled}")
     if problems:
         print(f"\nFAIL — {len(problems)} problem(s):")
         for item in problems:

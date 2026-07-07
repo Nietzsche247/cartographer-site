@@ -128,3 +128,102 @@ set to the GitHub account name with its noreply address (the account name
 is unavoidable in the repo URL anyway; the company-domain email is not),
 and the initial commit amended with --reset-author while history was one
 commit long.
+
+## D-14 · Finish pass: "existing tokens" wins over the addenda token sheet
+The consolidated addenda specified ledger-green tokens (#B8F536 etc.); the
+built site shipped the D-05 brass palette instead, and the finish spec binds
+to "the ledger aesthetic and existing tokens." Decision: brass stays. Two
+additive tokens only: `--danger` (#FF6B5E from the addenda, 6.9:1 on ink,
+used exactly once — the research page's never-scored list, as the finish
+spec's "--danger styling" instructs) and `--font-mono` (system mono stack,
+first code on the site: the integrations snippets). No existing rule edited.
+
+## D-15 · Research page: construct honesty labels from the science ledger
+S6 required checking each named construct against the product repo. The
+shipped trait model verifiably draws on the interpersonal circumplex,
+need-for-cognition/ELM, regulatory focus, style matching, receptiveness,
+and politeness-theory markers (marker sources in the trait model the v1
+composites are coded against). Burrows Delta (N12-B), the speech-act
+taxonomy (N12-I), and the Stanford politeness lexicon (N12-D) are roadmap
+items in PROJECT_STATE's science ledger — the page labels all three "in
+development", matching the site's existing convention for unshipped work.
+
+## D-16 · agents.json shape and scope
+No universal agents.json standard exists, so the file is plain descriptive
+JSON with an explicit notice that it is metadata, not a live endpoint.
+Tool list verified two ways: read from mcpserver/server.py registrations
+AND confirmed by a live stdio tools/list handshake at build time.
+`mask_check` is included beyond the spec's named list because it really
+ships — omitting a real tool would be the dishonest option. The vendored
+upstream Graphiti tools are summarized in one field rather than enumerated:
+they are upstream surface, credential-gated, and not this product's claim
+to make tool-by-tool. record_correction / resolve_identities carry
+status "planned" (N10/N11; not registered anywhere in the shipped server).
+
+## D-17 · Claude Desktop card: real local config, not a "connector URL"
+The finish spec sketched "Claude Desktop (custom connector URL)", but the
+shipped server speaks stdio only — `main()` calls bare `mcp.run()`, no
+HTTP/SSE path is reachable from the entrypoint, and no hosted endpoint
+exists. A connector URL would fabricate one (S2/S6). Decision: the card
+ships the real `claude_desktop_config.json` local-server entry (the shape
+in the product's own install guide) and says plainly that a hosted
+connector URL is planned. Spec parenthetical loses to hard rules.
+
+## D-18 · Matrix labels earned, not asserted
+"Tested today vs expected-compatible" needed evidence. At build time the
+exact raw command (`.venv/Scripts/python -m mcpserver.server`, repo root,
+FalkorDB up) was driven through a real stdio MCP handshake — initialize
+answered, tools listed. That one card is labeled "verified", worded as a
+dated observation, no tool count published (D-07). Every client-specific
+card is "expected-compatible" because no such client was attached
+end-to-end — including Claude Code, whose command is nonetheless the
+product's own documented install path (the card says exactly that).
+
+## D-19 · JSON-LD emission and the empty siteUrl
+WebSite + WebPage (the spec's sanctioned alternative to
+SoftwareApplication, which invites rich-result fields we'd have to invent).
+Stamped by the build into the head partial via a {{JSONLD}} token — one
+partial change covers all seven pages; name/description come from the same
+config and meta the visible page uses, so the structured data can never
+say something the page doesn't. `siteUrl` was added to site.config.json
+defaulting to empty: url fields are omitted until Pages is actually live
+(F5's no-dead-links logic applied to metadata), and it is build-side only —
+site/config.js is byte-identical. "<" is escaped to the six-character
+sequence backslash-u003c so the JSON can never close its own script tag.
+
+## D-20 · Spellcheck: real dictionary, committed allowlist, honest fallback
+scripts/check.py now spellchecks every page's rendered text (including alt
+and aria-label attributes and meta descriptions) plus llms.txt and
+agents.json string values. Engine: pyspellchecker when importable (CI
+installs it next to PyYAML); fallback is a curated classic-misspellings
+sweep so the pass never silently checks nothing (D-11 pattern). Intentional
+vocabulary lives in scripts/spelling-allow.txt with a warning against
+careless growth; the initial run flagged 42 words, all verified in context
+as intentional (circumplex, entrypoint, waitlist…), zero actual typos.
+
+## D-21 · Finish-pass adversarial audit, and what it changed
+Same discipline as D-12, applied to the five new deliverables: six
+dimension auditors (S1/S2 honesty, S6 truth vs the product repo, a11y +
+design, spec/DoD, hostile copy read, pipeline correctness), every claimed
+finding attacked by three independent refutation passes, plus a
+completeness critic. Six findings confirmed, four completeness gaps — all
+fixed: (1) the matrix's "verified" label is now pinned to its date
+(2026-07-07) instead of "when this page was built", which would have been
+silently re-asserted by every future rebuild with no handshake behind it;
+(2) copy-button feedback now reaches screen readers — the accessible name
+tracks the visible label during the flash and a shared role=status live
+region announces success/failure; (3) the flash no longer disables the
+button, which was dropping keyboard focus to <body> mid-page — a re-entry
+flag absorbs double-clicks instead; (4) interpreter paths across the six
+cards are now consistent (POSIX layout everywhere, the Windows layout
+named once in the intro and kept only where it is the verbatim documented
+command or the literally-verified invocation); (5) the research page's
+validation paragraph lost its garden-path opening ("When validation runs
+on real corpora exist") and its fourfold restatement of the same
+empty-state fact; (6) check.py's handle_startendtag now restores
+script/jsonld state, so a self-closing <script/> can no longer silently
+exclude the rest of a page from the spellcheck corpus. Completeness: the
+README's opening line and configuration table now cover the research page
+and siteUrl, D-19's own escaping sentence had eaten its escape sequence
+and read as a no-op (fixed), and the increment is committed rather than
+left in the working tree.

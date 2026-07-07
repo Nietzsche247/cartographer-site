@@ -29,7 +29,7 @@ jobs:
           fi
       - name: Run site checks
         run: |
-          pip install --quiet pyyaml
+          pip install --quiet pyyaml pyspellchecker
           python scripts/check.py
 
   deploy:
