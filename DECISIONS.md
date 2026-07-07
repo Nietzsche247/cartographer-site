@@ -92,3 +92,39 @@ ids, lang attr, one h1/one main per page, img alt, title + description,
 link/fragment resolution, YAML parse (PyYAML with a structural fallback),
 stale-build detection, waitlist-fallback assertion, unexpanded-token sweep.
 CI installs PyYAML so the fallback only ever runs locally.
+
+## D-12 · Post-build adversarial audit, and what it changed
+A multi-agent audit (12 auditors across S1–S6, a11y, pipeline, copy; every
+finding attacked by an independent refutation pass; 44 claimed, 35
+confirmed) ran against the finished site. All confirmed findings were
+fixed. The load-bearing ones: (1) the principles page overstated the
+product audit — the report says most surviving gaps were fixed, a few
+accepted as open v1 limits — and implied external "independent reviewers"
+when it was the build auditing itself; both corrected in plain text.
+(2) The waitlist success state said "You're on the list." even when
+nothing was recorded; the form is now mode-aware end to end — Supabase
+POST, mailto compose ("One send left."), or an honest "not taking entries
+yet" notice when nothing is configured — with the static mode note stamped
+at build to match the deployed config. (3) With JS disabled the form
+would have submitted as a bare GET, leaking the email into the URL; the
+submit button now ships disabled and is enabled by the script. (4) Truth
+tightening per FINAL_REPORT: walls described as matching on people, with
+topic walls labeled in development; the provisional flag described as
+never lifting in v1; local-first section now names the one outside call
+(the configurable coding model); "never collected" reworded to
+"no judgment ever derived"; index copy now mentions labeled defaults.
+(5) A11y: error text associated via aria-describedby + role=alert, input
+borders raised to 3:1 (--line-input), nav current-page underlined, the
+scrollable diagram made keyboard-focusable. (6) Pipeline: stale-build gate
+switched to git status --porcelain (catches untracked outputs); README
+custom-domain instructions corrected for Actions-based Pages; private-repo
+Pages plan requirement documented.
+
+## D-13 · Git identity neutralized
+The initial commit carried the operator's real name-bearing email in
+author/committer fields — an S1 leak into history that would survive any
+later scrub once public. Fixed before first push: repo-local git identity
+set to the GitHub account name with its noreply address (the account name
+is unavoidable in the repo URL anyway; the company-domain email is not),
+and the initial commit amended with --reset-author while history was one
+commit long.

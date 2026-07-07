@@ -7,6 +7,7 @@
   --ink-2: #11151b;
   --line: #222933;
   --line-soft: #1a2029;
+  --line-input: #566171; /* >= 3:1 against ink-2 for WCAG 1.4.11 */
   --paper: #e9e4d8;
   --muted: #8e979f;
   --brass: #c8a870;
@@ -183,7 +184,14 @@ a:hover { color: var(--brass); text-decoration-color: var(--brass); }
 }
 
 .site-nav a:hover { color: var(--paper); }
-.site-nav a[aria-current="page"] { color: var(--brass); }
+
+/* current page: color plus a non-color cue (WCAG 1.4.1) */
+.site-nav a[aria-current="page"] {
+  color: var(--brass);
+  text-decoration: underline;
+  text-decoration-color: var(--brass-deep);
+  text-underline-offset: 0.35em;
+}
 
 .site-nav .nav-cta {
   color: var(--brass);
@@ -197,14 +205,27 @@ a:hover { color: var(--brass); text-decoration-color: var(--brass); }
 /* ---------- hero ---------- */
 
 .hero {
+  position: relative;
   padding-block: clamp(4.5rem, 11vw, 8.5rem);
+  border-bottom: 0;
+}
+
+/* faint graticule behind the hero, fading before the band edge */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background-image:
     linear-gradient(var(--line-soft) 1px, transparent 1px),
     linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
   background-size: 88px 88px;
   background-position: center top;
-  border-bottom: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  pointer-events: none;
 }
+
+.hero > .wrap { position: relative; }
 
 .hero .lede { max-width: 56ch; }
 
@@ -249,7 +270,7 @@ a:hover { color: var(--brass); text-decoration-color: var(--brass); }
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
   gap: 2.5rem clamp(1.5rem, 4vw, 3rem);
 }
 
@@ -379,10 +400,12 @@ a:hover { color: var(--brass); text-decoration-color: var(--brass); }
   font: inherit;
   color: var(--paper);
   background: var(--ink-2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-input);
   border-radius: 2px;
   padding: 0.7rem 0.85rem;
 }
+
+.waitlist-form button[disabled] { opacity: 0.55; cursor: not-allowed; }
 
 .field input:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; border-color: var(--brass-deep); }
 

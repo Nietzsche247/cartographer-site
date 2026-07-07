@@ -47,9 +47,19 @@ function stamp(template, vars) {
   });
 }
 
+const supabaseConfigured = Boolean(config.supabaseUrl && config.supabaseAnonKey);
+
 const noscriptWaitlist = config.waitlistEmail
-  ? `you can email <a href="mailto:${config.waitlistEmail}">${config.waitlistEmail}</a> directly — an address, and one line about what you'd use it for, is plenty.`
-  : `the direct waitlist address will be published here once it exists; until then the form needs JavaScript to compose the note for you.`;
+  ? `You can still join: email <a href="mailto:${config.waitlistEmail}">${config.waitlistEmail}</a> directly — an address, and one line about what you'd use it for, is plenty.`
+  : `Without it there is no way to join yet; the direct waitlist address will be published here once it exists.`;
+
+// Stamped into the static form note so the page is honest about what a
+// submit will actually do in THIS deployed configuration.
+const waitlistModeNote = supabaseConfigured
+  ? `Your entry goes straight into the waitlist table. The fields above are the only things recorded.`
+  : config.waitlistEmail
+    ? `This form opens your own mail app with the details filled in — nothing is stored until you choose to press send.`
+    : `This copy of the site has no waitlist backend configured yet, so the form can't take entries — check back shortly.`;
 
 const pagesDir = join(root, "src", "pages");
 const pages = readdirSync(pagesDir).filter((f) => f.endsWith(".html"));
@@ -69,6 +79,7 @@ for (const file of pages) {
     TITLE: stamp(meta.title, { PRODUCT_NAME: config.productName }),
     DESCRIPTION: stamp(meta.description, { PRODUCT_NAME: config.productName }),
     WAITLIST_NOSCRIPT: noscriptWaitlist,
+    WAITLIST_MODE_NOTE: waitlistModeNote,
   };
 
   // Mark the current page in the nav.

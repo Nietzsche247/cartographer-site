@@ -22,10 +22,11 @@ jobs:
       - name: Verify committed build is current
         run: |
           node build.mjs
-          git diff --exit-code -- site || {
+          if [ -n "$(git status --porcelain -- site)" ]; then
+            git status --porcelain -- site
             echo "::error::site/ is stale — run 'node build.mjs' and commit the output"
             exit 1
-          }
+          fi
       - name: Run site checks
         run: |
           pip install --quiet pyyaml

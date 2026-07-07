@@ -7,7 +7,7 @@ description: Leave an email — optionally a name and one line about what you'd 
   <div class="wrap">
     <p class="eyebrow">Waitlist</p>
     <h1 class="display">You'll hear from us once, when it's&nbsp;real.</h1>
-    <p class="lede">An email address, and — if you feel like it — one line about what you'd use it for. That's all we ask, because that's all we need. No launch-date theater in the meantime.</p>
+    <p class="lede">An email address — and, if you feel like it, a name and one line about what you'd use it for. That's all we ask, because that's all we need. No launch-date theater in the meantime.</p>
   </div>
 </section>
 
@@ -20,8 +20,8 @@ description: Leave an email — optionally a name and one line about what you'd 
       </div>
       <div class="field">
         <label for="wl-email">Email</label>
-        <input id="wl-email" name="email" type="email" autocomplete="email" required maxlength="254">
-        <p class="field-error" id="wl-email-error" hidden>That doesn't look like an email address.</p>
+        <input id="wl-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="wl-email-error">
+        <p class="field-error" id="wl-email-error" role="alert" hidden>That doesn't look like an email address.</p>
       </div>
       <div class="field">
         <label for="wl-use">What would you use it for? <span class="optional">optional, one line</span></label>
@@ -31,17 +31,17 @@ description: Leave an email — optionally a name and one line about what you'd 
         <label for="wl-website">Website</label>
         <input id="wl-website" name="website" type="text" tabindex="-1" autocomplete="off">
       </div>
-      <button class="button" type="submit">Join the waitlist</button>
-      <p class="form-mode" id="form-mode" data-mailto-text="This form opens your own mail app with the details filled in — nothing is stored until you choose to press send." data-supabase-text="Your entry goes straight into the waitlist table. The fields above are the only things recorded.">This form opens your own mail app with the details filled in — nothing is stored until you choose to press send.</p>
+      <button class="button" type="submit" disabled data-enable-on-js>Join the waitlist</button>
+      <p class="form-mode" id="form-mode">{{WAITLIST_MODE_NOTE}}</p>
     </form>
 
     <div id="waitlist-done" class="waitlist-done" hidden>
-      <h2>You're on the list.</h2>
+      <h2 id="waitlist-done-title">You're on the list.</h2>
       <p id="waitlist-done-text">We'll write once, when there is something real to show — and you can reply to that email to be removed at any time.</p>
     </div>
 
     <noscript>
-      <p class="form-mode">This form uses JavaScript only to compose the submission for you — there is still no tracking of any kind. Without it: {{WAITLIST_NOSCRIPT}}</p>
+      <p class="form-mode">The button above stays disabled without JavaScript — the script's only job is composing the submission; there is still no tracking of any kind. {{WAITLIST_NOSCRIPT}}</p>
     </noscript>
   </div>
 </section>
@@ -53,7 +53,7 @@ description: Leave an email — optionally a name and one line about what you'd 
       <li>The form stores exactly the fields you can see, and only when you submit them.</li>
       <li>No trackers, no analytics, no cookies — on this page or any other.</li>
       <li>Your address is never shared, and never used for anything except the launch note.</li>
-      <li>Ask to be deleted and you will be, waitlist entry included.</li>
+      <li>Ask to be deleted — a reply to anything we've sent you works — and you will be, waitlist entry included.</li>
     </ul>
   </div>
 </section>

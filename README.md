@@ -88,23 +88,36 @@ nothing else.
 fails if the committed `site/` is stale, runs `scripts/check.py`, then
 publishes `site/` with `actions/upload-pages-artifact` + `deploy-pages`.
 
-One-time repo setup (see FINAL_NOTES.md for the exact state of this copy):
+One-time repo setup — same commands in PowerShell and bash (replace
+`OWNER` with the repo owner; see FINAL_NOTES.md for the exact state of
+this copy):
 
 ```
 gh auth login
 gh repo create cartographer-site --private --source . --push
-gh api repos/{owner}/cartographer-site/pages -X POST \
-  -f "build_type=workflow" 2>$null; gh workflow run deploy.yml
+gh api repos/OWNER/cartographer-site/pages -X POST -f build_type=workflow
 ```
 
 Or in the GitHub UI: Settings → Pages → Source: **GitHub Actions**.
 
+Note: GitHub Pages on a **private** repo requires a paid plan (Pro/Team).
+On a free account, either make the repo public at launch or upgrade —
+the workflow itself is identical either way.
+
 ## Custom domain
 
-Rename `site/CNAME.example` to `site/CNAME`, put the bare domain in it,
-commit, and point the domain's DNS at GitHub Pages. Until then the site
-lives at `https://<owner>.github.io/cartographer-site/` — all internal
-links are relative, so both work.
+Actions-based Pages deploys ignore a CNAME file in the artifact, so the
+domain is set on the repo, not in this tree:
+
+```
+gh api repos/OWNER/cartographer-site/pages -X PUT -f cname=your-domain.example.com
+```
+
+(or Settings → Pages → Custom domain), then point the domain's DNS at
+GitHub Pages. `site/CNAME.example` sits in the tree only as a reminder of
+the chosen domain — update it when you decide, or delete it. Until then
+the site lives at `https://OWNER.github.io/cartographer-site/` — all
+internal links are relative, so both work.
 
 ## License
 

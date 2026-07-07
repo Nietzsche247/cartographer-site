@@ -13,7 +13,7 @@ description: Two loops: a consent-gated mapping loop that learns how you actuall
 
 <section class="band">
   <div class="wrap">
-    <figure class="diagram">
+    <figure class="diagram" role="region" aria-label="The two-loop architecture diagram, horizontally scrollable" tabindex="0">
       <svg viewBox="0 0 960 470" role="img" aria-labelledby="dg-title dg-desc">
         <title id="dg-title">The two-loop architecture</title>
         <desc id="dg-desc">Your sources flow through a consent gate into the map. The mapping loop cycles between sources and the map in the background. When you write, the ritual reads the map, assembles draft context with receipts attached, and hands it to you. You are the only send. Every statement in the map links down to episodes, the actual messages.</desc>
@@ -99,7 +99,7 @@ description: Two loops: a consent-gated mapping loop that learns how you actuall
     <h2>The mapping loop</h2>
     <p>With your consent — granted source by source, never assumed — collectors read your own correspondence, read-only. Every message becomes an <strong>episode</strong>: a record tagged, at the moment it's written down, with who was involved. Untagged material can't enter the map at all; the schema refuses it.</p>
     <p>The map itself is <strong>bitemporal</strong>: it stores not just what's true but when it was true. People change roles. Relationships end. The map keeps the fact and its dates, and retrieval respects them — ask about last spring and you get last spring's truth, not today's retrofitted onto it.</p>
-    <p>Mining happens in two passes. A structural pass first: who answers whom, what stalls, which commitments are still open, which threads you dropped. Then a deeper, budgeted reading pass turns events into observations — and that budget is a hard stop, not a suggestion. Every observation the deeper pass produces must carry receipts. No receipts, no observation.</p>
+    <p>The map is built in two passes. A structural pass first: who answers whom, what stalls, which commitments are still open, which threads you dropped. Then a deeper, budgeted reading pass turns what happened into observations — and that budget is a hard stop, not a suggestion. Every observation the deeper pass produces must carry receipts. No receipts, no observation.</p>
   </div>
 </section>
 
@@ -109,7 +109,7 @@ description: Two loops: a consent-gated mapping loop that learns how you actuall
     <h2>The retrieval ritual</h2>
     <p>When you're about to write to someone, your assistant calls the ritual, and the ritual assembles a packet in a strict order:</p>
     <ul>
-      <li><strong>Constraints first.</strong> What must not be touched is computed before anything is weighed or ranked: ended relationships, sensitive contexts, subjects you've walled off. Relevance never gets to outrun restraint — the filters run before the weights, structurally, not as a post-hoc check.</li>
+      <li><strong>Constraints first.</strong> What must not be touched is computed before anything is weighed or ranked: ended relationships, sensitive contexts, the explicit walls you've drawn. (Walls today match on the people involved; walls that understand topics are in development.) Relevance never gets to outrun restraint — the filters run before the weights, structurally, not as a post-hoc check.</li>
       <li><strong>Then knowns.</strong> What the map can say about this person, with receipts attached and a provisional flag on anything that hasn't earned better.</li>
       <li><strong>Then asks.</strong> What the map can't say yet, stated as plain questions for you — not filled in with guesses.</li>
     </ul>
@@ -129,7 +129,7 @@ description: Two loops: a consent-gated mapping loop that learns how you actuall
   <div class="wrap prose">
     <p class="eyebrow">Confidence gating</p>
     <h2>It asks. It never guesses.</h2>
-    <p>Every observation sits above or below an evidence floor. Below the floor, the system doesn't round up: scores are withheld, sensible priors are labeled as priors, and you get a short list of plain questions instead of a confident answer. An unfamiliar contact gets questions, never silence and never invention. Everything, floor or no floor, stays marked provisional until it has been validated.</p>
+    <p>Every observation sits above or below an evidence floor. Below the floor, the system doesn't round up: scores are withheld, sensible priors are labeled as priors, and you get a short list of plain questions instead of a confident answer. An unfamiliar contact gets questions, never silence and never invention. And everything, floor or no floor, carries a provisional flag wherever it goes — an admission the system never quietly graduates out of.</p>
   </div>
 </section>
 

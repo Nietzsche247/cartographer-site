@@ -1,13 +1,17 @@
 /* Cartographer public site.
-   Progressive enhancement only: the static page is the mailto fallback;
-   Supabase mode switches on solely when both config values are present.
-   No tracking, no storage, no third-party calls beyond the configured
-   waitlist endpoint — and that only on an explicit submit. */
+   Progressive enhancement only: the submit button is disabled until this
+   script runs, so a JS-less browser can never fire a bare GET with form
+   fields in the URL. Three modes, decided by config (stamped at build and
+   mirrored in config.js): Supabase POST, mailto compose, or — with nothing
+   configured — an honest "not taking entries yet" notice. No tracking, no
+   storage, no third-party calls beyond the configured waitlist endpoint,
+   and that only on an explicit submit. */
 (function () {
   "use strict";
 
   var cfg = window.SITE_CONFIG || {};
   var hasSupabase = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
+  var hasMailto = Boolean(cfg.waitlistEmail);
 
   /* ----- open-source page: repository slot ----- */
   var repoSlot = document.getElementById("repo-slot");
@@ -24,18 +28,18 @@
   var form = document.getElementById("waitlist-form");
   if (!form) return;
 
-  var modeNote = document.getElementById("form-mode");
-  if (modeNote && hasSupabase) {
-    modeNote.textContent = modeNote.getAttribute("data-supabase-text");
-  }
+  var submitButton = form.querySelector("[data-enable-on-js]");
+  if (submitButton) submitButton.removeAttribute("disabled");
 
   var emailInput = document.getElementById("wl-email");
   var emailError = document.getElementById("wl-email-error");
   var done = document.getElementById("waitlist-done");
+  var doneTitle = document.getElementById("waitlist-done-title");
   var doneText = document.getElementById("waitlist-done-text");
   var submitting = false;
 
-  function showDone(message) {
+  function showDone(title, message) {
+    if (title && doneTitle) doneTitle.textContent = title;
     if (message && doneText) doneText.textContent = message;
     form.hidden = true;
     done.hidden = false;
@@ -43,7 +47,7 @@
     done.focus();
   }
 
-  function showSubmitError(message) {
+  function showNotice(message) {
     var existing = form.querySelector(".form-submit-error");
     if (existing) existing.remove();
     var p = document.createElement("p");
@@ -53,23 +57,20 @@
     form.appendChild(p);
   }
 
-  function mailtoFallback(name, email, useCase) {
-    var to = cfg.waitlistEmail || "";
+  function mailtoCompose(name, email, useCase) {
     var subject = "Waitlist: " + (cfg.productName || "the product");
     var body =
       "Please add me to the waitlist.\n\n" +
       "Email: " + email + "\n" +
       (name ? "Name: " + name + "\n" : "") +
       (useCase ? "I'd use it for: " + useCase + "\n" : "");
-    var href =
-      "mailto:" + encodeURIComponent(to) +
+    window.location.href =
+      "mailto:" + encodeURIComponent(cfg.waitlistEmail) +
       "?subject=" + encodeURIComponent(subject) +
       "&body=" + encodeURIComponent(body);
-    window.location.href = href;
     showDone(
-      to
-        ? "Your mail app should have opened with the details filled in — press send there and you're on the list."
-        : "Your mail app should have opened with the details filled in. The waitlist address hasn't been published yet, so hold that draft — or check back shortly."
+      "One send left.",
+      "Your mail app should have opened with the note ready — press send there and you're on the list."
     );
   }
 
@@ -90,40 +91,49 @@
 
     var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     emailError.hidden = emailOk;
+    emailInput.setAttribute("aria-invalid", emailOk ? "false" : "true");
     if (!emailOk) {
       emailInput.focus();
       return;
     }
 
-    if (!hasSupabase) {
-      mailtoFallback(name, email, useCase);
+    if (hasSupabase) {
+      submitting = true;
+      fetch(cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/waitlist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: cfg.supabaseAnonKey,
+          Authorization: "Bearer " + cfg.supabaseAnonKey,
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({
+          name: name || null,
+          email: email,
+          use_case: useCase || null
+        })
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error("waitlist insert failed: " + response.status);
+          showDone();
+        })
+        .catch(function () {
+          submitting = false;
+          showNotice(
+            "That didn't go through — the waitlist service may be unreachable. Nothing was stored; please try again in a moment."
+          );
+        });
       return;
     }
 
-    submitting = true;
-    fetch(cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/waitlist", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: cfg.supabaseAnonKey,
-        Authorization: "Bearer " + cfg.supabaseAnonKey,
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({
-        name: name || null,
-        email: email,
-        use_case: useCase || null
-      })
-    })
-      .then(function (response) {
-        if (!response.ok) throw new Error("waitlist insert failed: " + response.status);
-        showDone();
-      })
-      .catch(function () {
-        submitting = false;
-        showSubmitError(
-          "That didn't go through — the waitlist service may be unreachable. Nothing was stored; please try again in a moment."
-        );
-      });
+    if (hasMailto) {
+      mailtoCompose(name, email, useCase);
+      return;
+    }
+
+    /* Nothing configured: say so instead of faking a signup. */
+    showNotice(
+      "This copy of the site isn't taking waitlist entries yet — no address has been published. Nothing was stored; please check back soon."
+    );
   });
 })();

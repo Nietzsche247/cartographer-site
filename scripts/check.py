@@ -237,19 +237,31 @@ def check_waitlist_fallback() -> None:
                 f"site/config.js is stale: {key} differs from site.config.json (run: node build.mjs)"
             )
     supabase_configured = bool(source.get("supabaseUrl") and source.get("supabaseAnonKey"))
+    mailto_configured = bool(source.get("waitlistEmail"))
     waitlist = SITE / "waitlist" / "index.html"
     if not waitlist.exists():
         return  # already reported by audit_pages
     html = waitlist.read_text(encoding="utf-8")
     if 'id="waitlist-form"' not in html:
         problem("waitlist page: form markup missing")
-    if not supabase_configured:
-        mode = re.search(r'id="form-mode"[^>]*>([^<]+)<', html)
-        if not mode or "mail app" not in mode.group(1):
-            problem(
-                "waitlist page: Supabase config is empty but the static default "
-                "is not the mailto fallback"
-            )
+    if "data-enable-on-js" not in html:
+        problem("waitlist page: submit button is not JS-gated (no-JS GET would leak fields into the URL)")
+    mode = re.search(r'id="form-mode"[^>]*>([^<]+)<', html)
+    if not mode:
+        problem("waitlist page: mode note missing")
+        return
+    note = mode.group(1)
+    if supabase_configured:
+        expected = "waitlist table"
+    elif mailto_configured:
+        expected = "mail app"
+    else:
+        expected = "no waitlist backend configured"
+    if expected not in note:
+        problem(
+            f"waitlist page: static mode note does not match config "
+            f"(expected it to mention \"{expected}\"; run: node build.mjs)"
+        )
 
 
 def main() -> int:
