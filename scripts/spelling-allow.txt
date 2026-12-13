@@ -3,6 +3,7 @@
 # in context — this file is where typos go to hide if it grows carelessly.
 
 # product + protocol vocabulary
+vastaga
 cartographer
 graphiti
 falkordb
@@ -40,3 +41,5 @@ cwd
 config
 mcpserver
 mcpservers
+Arrigon
+Stigmergy
